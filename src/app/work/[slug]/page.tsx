@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { findProject, projects, type FigureSection } from "@/data/projects";
+import { findProject, projects, projectStoryHref, type FigureSection } from "@/data/projects";
 import { Fragment, type ReactNode } from "react";
 import { caseStructures, type CaseSectionId } from "@/data/case-structure";
 import { caseEditorial } from "@/data/case-editorial";
@@ -302,7 +302,12 @@ export default async function ProjectPage({
                 ),
               )}
             </div>
-            {isArchitecture && <CaseFigure asset={plate("01-grammar-of-dwelling")} />}
+            {isArchitecture && (
+              <>
+                <CaseFigurePair assets={[plate("site-entry"), plate("site-sketch")]} ratio="tall" />
+                <CaseFigurePair assets={[plate("site-notes"), plate("ailian-model")]} />
+              </>
+            )}
             {figures("research").map((asset) => (
               <CaseFigure key={asset.path} asset={asset} ratio="wide" />
             ))}
@@ -313,23 +318,15 @@ export default async function ProjectPage({
     anatomy: (
       <section id="anatomy" className="case-section">
         <span className="eyebrow">
-          {sectionNumber("anatomy")} / FOUR LAYERS
+          {sectionNumber("anatomy")} / COURTYARD ANATOMY
         </span>
-        <h2>
-          {editorial
-            ? "把一栋房子拆成四层可以核对的规则。"
-            : "拆开看，才知道它是不是生成的。"}
-        </h2>
+        <h2>从完整轴测到构件分解。</h2>
         <p>
-          模型不是一整块实体，而是四层可以分别寻址的构件：台基与院落、墙体与洞口、
-          木构架、屋面。每一层都有自己的构件数量与抬升高度。
-          右侧滚动可以逐层取出——这正是「可拆开检查」这句话的具体做法。
+          这三幅同机位画面来自双侧厢房示例。沿着滚动顺序，先观察整座院落，再移去屋面并查看构件分解。
         </p>
         <ArchitectureAnatomy />
-        <CaseFigurePair
-          assets={[plate("07-source-triangulation"), plate("08-timber-frame")]}
-          ratio="tall"
-        />
+        <CaseFigurePair assets={[plate("court-plan"), plate("court-dimensions")]} ratio="tall" />
+        <CaseFigure asset={plate("court-detail")} />
       </section>
     ),
     system: (
@@ -354,7 +351,7 @@ export default async function ProjectPage({
         )}
         <p className="workflow-caption">
           {project.kind === "architecture"
-            ? "语义层 → 规则层 → 参数层 → 模型层。每个环节保留可检查的输入与输出。"
+            ? "从场地与房间需求出发，经过约束核对和用户确认，生成可检查、可编辑的模型。"
             : project.kind === "lattice"
               ? "将晶格生成、打印样件和结构分析连接到坐垫的参数化设计。"
               : project.kind === "tower"
@@ -364,7 +361,7 @@ export default async function ProjectPage({
                   : "计时捕捉当下，记录形成轨迹，回顾帮助理解时间，提醒连接下一步行动。"}
         </p>
         {isArchitecture && (
-          <CaseFigure asset={plate("04-rules-to-geometry")} ratio="cinema" />
+          <CaseFigurePair assets={[plate("language"), plate("constraint")]} />
         )}
       </section>
     ),
@@ -456,14 +453,19 @@ export default async function ProjectPage({
             </p>
             <ProductJourney steps={journeySteps} />
           </>
+        ) : isArchitecture ? (
+          <>
+            <h2>沿着滚动，从场地走到模型交付。</h2>
+            <p>在实机画面中查看需求确认、生成构件与版本保存。</p>
+            <Link href={projectStoryHref(project.kind)} className="text-link" prefetch={false}>
+              进入江头村滚动演示 <ArrowUpRight size={18} />
+            </Link>
+            <CaseFigure asset={plate("workbench")} />
+            <CaseFigurePair assets={[plate("component-edit"), plate("delivery")]} />
+          </>
         ) : (
           <>
             <h2>{demoTitles[project.kind]}</h2>
-            {isArchitecture && (
-              <CaseFigurePair
-                assets={[plate("05-interface"), plate("06-scheme-comparison")]}
-              />
-            )}
             <ProjectDemo kind={project.kind} />
           </>
         )}
@@ -563,7 +565,11 @@ export default async function ProjectPage({
               </div>
             )}
             {isArchitecture && (
-              <CaseFigure asset={plate("03-nine-configurations")} ratio="grid" />
+              <>
+                <CaseFigurePair assets={[plate("type-longitudinal"), plate("type-single-wing")]} />
+                <CaseFigurePair assets={[plate("court-axon"), plate("type-cross-wing")]} />
+                <CaseFigure asset={plate("upper-plan")} />
+              </>
             )}
           </>
         )}

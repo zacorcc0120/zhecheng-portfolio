@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { projects } from "@/data/projects";
+import { portfolioProjects, projectStoryHref } from "@/data/projects";
 import { ProjectCover } from "./ProjectCover";
 
 // The work index. Deliberately much denser than the homepage chapters: an
@@ -16,9 +16,9 @@ export function WorkIndexList() {
         <span className="meta-key work-list-head-thumb">COVER</span>
       </div>
       <ol className="work-list-body">
-        {projects.map((project) => (
+        {portfolioProjects.map((project) => (
           <li key={project.slug} className="work-list-row">
-            <Link href={`/work/${project.slug}`} className="work-list-link">
+            <Link href={projectStoryHref(project.kind)} className="work-list-link" prefetch={false}>
               <span className="work-list-num">{project.index}</span>
               <span className="work-list-main">
                 <span className="work-list-title">{project.title}</span>

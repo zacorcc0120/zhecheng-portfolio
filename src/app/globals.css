@@ -7873,36 +7873,20 @@ th {
    short enough to be sticky. */
 .anatomy-stack {
   position: relative;
-  height: min(70vh, 690px);
-  aspect-ratio: 2550 / 3900;
-  width: auto;
-  justify-self: center;
+  width: min(100%, 72vh);
+  aspect-ratio: 1093 / 1012;
+  margin-inline: auto;
 }
 .anatomy-layer {
   position: absolute;
   inset: 0;
-  transition:
-    opacity 0.5s var(--ease-out),
-    transform 0.5s var(--ease-out);
+  transition: opacity 0.5s var(--ease-out);
 }
 .anatomy-layer img {
   object-fit: contain;
 }
 .anatomy-layer.is-dim {
-  opacity: 0.2;
-  transform: translateY(-7px);
-}
-.anatomy-caption {
-  display: block;
-  margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: var(--tracking-meta);
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.anatomy-caption span {
-  color: var(--ink);
+  opacity: 0;
 }
 
 .anatomy-steps > div {
@@ -7914,12 +7898,6 @@ th {
   padding: 22px 0;
   opacity: 0.42;
   transition: opacity 0.4s var(--ease-out);
-}
-.anatomy-step-num {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--tracking-meta);
-  color: var(--muted);
 }
 .anatomy-step-body {
   margin-top: 12px;
@@ -7936,18 +7914,8 @@ th {
   font-size: var(--t-body);
   color: var(--muted);
 }
-.anatomy-step-body p {
-  margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  color: var(--ink);
-}
 .anatomy-steps > div.is-active {
   opacity: 1;
-}
-.anatomy-steps > div.is-active .anatomy-step-num {
-  color: var(--ink);
 }
 
 @media (max-width: 900px) {
@@ -7979,14 +7947,11 @@ th {
     transform: none;
   }
 }
-/* The vernacular cover is the workbench capture: 1920x1080 CSS viewport shot at
-   DPR 4, so it is true 16:9 and carries no crop of its own. At a full-bleed
-   column that is ~990px tall, which the shared 760px cover cap would crop. */
 .case-cover.case-architecture {
   max-height: none;
 }
 .case-cover.case-architecture .project-cover-image {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1.63;
 }
 /* ============================================================
    閹恒儳绱抽弬鐟版倻 01 璺?濠娾€崇畽閸戦缚顢?

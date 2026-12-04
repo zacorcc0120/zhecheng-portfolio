@@ -1,4 +1,4 @@
-import { projects } from "@/data/projects";
+import { portfolioProjects } from "@/data/projects";
 import { ProjectChapter } from "@/components/project/ProjectChapter";
 import { WorksRail } from "./WorksRail";
 import { MaskReveal } from "@/components/motion/MaskReveal";
@@ -24,23 +24,23 @@ export function WorksIndex() {
           <div className="works-head-aside">
             <span className="meta-key">COUNT</span>
             <span className="works-head-count">
-              {String(projects.length).padStart(2, "0")}
+              {String(portfolioProjects.length).padStart(2, "0")}
             </span>
             <p>
-              五个项目，三种对象：参数化建筑、数字产品和计算结构。
+              从数字产品、桌椅与建筑，到计算结构。
               每一个都从可命名、可调整的参数开始。
             </p>
           </div>
         </div>
       </div>
-      <WorksRail total={projects.length} />
+      <WorksRail total={portfolioProjects.length} />
       <div className="works-body section-shell" data-works-body>
-        {projects.map((project, i) => (
+        {portfolioProjects.map((project, i) => (
           <div data-chapter={i} key={project.slug}>
             <ProjectChapter
               project={project}
               position={i}
-              total={projects.length}
+              total={portfolioProjects.length}
             />
           </div>
         ))}

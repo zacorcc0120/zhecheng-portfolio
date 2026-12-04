@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, useReducedMotion, useMotionTemplate } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import type { Project } from "@/data/projects";
+import { projectStoryHref, type PortfolioProject } from "@/data/projects";
 import { ProjectCover } from "./ProjectCover";
 import { MaskReveal } from "@/components/motion/MaskReveal";
 
@@ -26,7 +26,7 @@ function chapterVariant(index: number): ChapterVariant {
 // chapter, mounted only while that chapter is hovered, so at most one exists.
 // Position is written straight to CSS variables on a rAF loop, so React never
 // re-renders while the pointer moves.
-function CursorPreview({ project }: { project: Project }) {
+function CursorPreview({ project }: { project: PortfolioProject }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export function ProjectChapter({
   position,
   total,
 }: {
-  project: Project;
+  project: PortfolioProject;
   position: number;
   total: number;
 }) {
@@ -142,7 +142,8 @@ export function ProjectChapter({
 
       <div className="chapter-media">
         <Link
-          href={`/work/${project.slug}`}
+          href={projectStoryHref(project.kind)}
+          prefetch={false}
           className="chapter-media-link"
           aria-label={`${project.title} — ${project.year}`}
         >
@@ -212,7 +213,8 @@ export function ProjectChapter({
         </ul>
 
         <Link
-          href={`/work/${project.slug}`}
+          href={projectStoryHref(project.kind)}
+          prefetch={false}
           className="chapter-cta"
           onPointerEnter={() => setActive(true)}
         >

@@ -29,6 +29,7 @@ export function CaseFigure({
         <Image
           src={asset.src}
           alt={asset.alt}
+          style={asset.fit === "contain" ? { objectFit: asset.fit } : undefined}
           fill
           quality={90}
           sizes="(max-width: 900px) 100vw, 1460px"
@@ -66,6 +67,7 @@ export function CaseFigurePair({
             <Image
               src={asset.src as string}
               alt={asset.alt}
+              style={asset.fit === "contain" ? { objectFit: asset.fit } : undefined}
               fill
               quality={90}
               sizes="(max-width: 900px) 100vw, 720px"

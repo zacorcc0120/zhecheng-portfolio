@@ -8,7 +8,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { projects } from "@/data/projects";
+import { portfolioProjects } from "@/data/projects";
 
 /**
  * Divider B — 章节标记
@@ -66,7 +66,7 @@ export function ChapterMarkDivider() {
           <motion.b style={{ opacity: markIn }}>04</motion.b>
         </div>
         <motion.div className="divider-b-delta" style={{ opacity: delta }}>
-          <strong>{projects.length}</strong>
+          <strong>{portfolioProjects.length}</strong>
           <span>PROJECTS</span>
           <em>→</em>
           <strong>1</strong>

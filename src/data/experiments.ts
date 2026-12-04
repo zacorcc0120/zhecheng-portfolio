@@ -10,11 +10,11 @@ export const experiments = [
   },
   {
     id: "02",
-    title: "自然语言参数演示",
+    title: "江头村建筑生成演示",
     category: "AI experiments",
     year: "2026",
     kind: "architecture" as const,
-    description: "自然语言到结构化参数的交互演示。",
+    description: "滚动查看场地需求、院落生成、构件编辑与模型交付。",
     href: "/work/vernacular-ai#interactive",
   },
   {

@@ -61,146 +61,68 @@ export const projects: Project[] = [
     index: "01",
     title: "AI-Driven Vernacular Architecture",
     titleLines: ["AI-DRIVEN", "VERNACULAR", "ARCHITECTURE"],
-    chineseTitle: "自然语言驱动的桂北传统民居 AI 参数化设计工作流",
+    chineseTitle: "江头村建筑生成系统",
     subtitle:
-      "A natural-language-driven parametric workflow for traditional northern Guangxi dwellings.",
+      "A rule-based generation system for northern Guangxi courtyard dwellings.",
     year: "2026",
     category: "AI / Parametric architecture",
     kind: "architecture",
-    description: "让自然语言成为设计入口，让地方建筑知识成为生成的约束。",
-    tags: [
-      "LLM",
-      "Natural language",
-      "Knowledge base",
-      "JSON",
-      "Grasshopper",
-      "Rhino",
-    ],
+    description: "把桂北砖木民居的空间规则转化为可生成、可编辑的院落模型。",
+    tags: ["Natural language", "Parametric modeling", "JSON", "Rhino", "Grasshopper"],
     role: "Graduate research · Rule base, parametric system & interface",
-    status: "Working system · 9 seeded schemes generated",
-    question: "Can a sentence become an architectural system?",
+    status: "Working system · 4 dwelling families",
+    question: "怎样让一块地的需求变成一座可修改的院落？",
     overview:
-      "以桂林灵川江头村砖木院落式传统民居为主要参照，将空间布局、构件关系、尺度参数与风貌特征整理为结构化规则，并用结构化 JSON 连接语言理解与 Grasshopper 模型。研究关注自然语言如何在地方建筑知识约束下驱动参数化模型，而不止于建筑图像生成。当前系统已能从一句场地描述推导出 660 个构件，并在一套空间语法下生成九种可比较的院落方案。",
-    process: [
-      "Validate brief",
-      "Resolve grammar",
-      "Connect spaces",
-      "Construct openings",
-      "Assemble members",
-      "Render specification",
-    ],
-    // Every figure here is already on record elsewhere in this project, so the
-    // block restates them instead of adding any: the 660 total and the four
-    // layers come from outcomes, the per-layer counts from the LAYERS table in
-    // ArchitectureAnatomy.tsx, the 9 schemes from outcomes and the
-    // configurations plate meta, and the dimensions / areas are the footers of
-    // the interface and comparison captures.
+      "以桂林灵川江头村的砖木院落民居为参照，从场地尺寸、房间需求和空间关系出发，把规则写进生成系统。工作台支持参数表单和自然语言输入，生成后可检查平面与构件、修改局部属性，并保存和导出方案。",
+    process: ["输入场地需求", "解析参数", "核对约束", "确认并生成", "检查与编辑", "保存与导出"],
     systemOutput: {
-      total: { label: "构件总数", value: "660", unit: "个" },
-      layers: [
-        { name: "台基", count: "79" },
-        { name: "墙体", count: "292" },
-        { name: "木构架", count: "265" },
-        { name: "屋面", count: "24" },
-      ],
+      total: { label: "双侧厢房闭合网格", value: "897", unit: "个" },
       rows: [
-        { label: "可比较方案", value: "9 个 · 3 面宽 × 3 排数" },
-        { label: "面宽 × 进深", value: "18.0 m × 12.0 m" },
-        { label: "建筑面积", value: "112.1 m²" },
+        { label: "生成样例", value: "22 × 40 m · 四间卧室" },
+        { label: "Rhino 文件回读", value: "8 份 · 米制" },
       ],
     },
     problem: [
-      {
-        title: "01 / Symbolic appearance",
-        body: "通用生成模型可能用屋顶、门楼等视觉符号替代完整的地方建筑逻辑。",
-      },
-      {
-        title: "02 / Missing spatial logic",
-        body: "院落、天井、房间与交通关系需要明确的空间规则。",
-      },
-      {
-        title: "03 / Uncontrolled scale",
-        body: "开间、进深与屋顶尺度需要范围约束与一致的单位体系。",
-      },
-      {
-        title: "04 / Inconsistent components",
-        body: "构件间的依赖关系需要在进入建模前检查，而非依赖图像表面的合理性。",
-      },
+      { title: "场地与房间需求", body: "场地面宽、进深和卧室数共同影响入口、房间与天井的安排。" },
+      { title: "地方形式与变化", body: "同一组院落规则要能适应纵向布局、单侧或双侧厢房，以及正房配垂直侧厢等不同关系。" },
+      { title: "生成后的局部调整", body: "整体规则先组织模型，再允许门窗、墙体等构件的属性独立修改。" },
     ],
     research: [
-      {
-        title: "Read the place",
-        body: "以江头村为主要研究样本，结合现场测绘、照片与文献，把院落类型、柱网、开间与屋面做法拆成可以逐条核对的记录，而不是一句风格描述。",
-      },
-      {
-        title: "Structure the knowledge",
-        body: "规则按四层组织：台基与院落、墙体与洞口、木构架、屋面。每层记录构件数量、生成条件与高度区间，模型因此可以被拆开检查，而不是只能整栋看。",
-      },
-      {
-        title: "Define the interface",
-        body: "用结构化 JSON 连接语言理解与 Grasshopper 模型。界面把场地与需求放在左侧、变体方案放在右侧，每次生成的输入、修正与输出都留在同一次会话里。",
-      },
+      { title: "现场记录", body: "以爱莲家祠的入口台阶、狭长天井与实测草图为独立调研样本，建立 v08 调研模型。" },
+      { title: "生成约束", body: "把开间、排数、卧室与天井间的关系整理为系统可检查的条件。" },
+      { title: "模型交接", body: "在工作台保存项目版本，从 Rhino 文件回读核对网格，并通过 Grasshopper 接收端交接。" },
     ],
     outcomes: [
-      "从一句场地描述推导出完整构件集：660 个构件，按台基、墙体、木构架、屋面四层分解。",
-      "一套语法、九种配置：3 种面宽 × 3 排数的九个方案在同一正投影比例下生成。",
-      "可比较的方案界面：并排比较卧室数量、进深、柱网、院落数、建筑面积与屋顶面积。",
-      "六步生成链路从需求文档到构件网格全程可追溯，图示直接取自实际构件记录。",
+      "支持纵向院落、单侧厢房、双侧厢房和正房配垂直侧厢四类民居。",
+      "在同一方案中查看完整轴测、首层及局部二层平面、去屋面、构件分解与外包尺寸。",
+      "工作台支持构件编辑、项目版本保存、JSON 与 Rhino 模型导出。",
+      "本次审查完成 8 份米制 Rhino 文件回读，双侧厢房样例包含 897 个有效闭合网格。",
     ],
     reflection:
-      "现在能证明的是「规则可以被执行」：同样的语法在不同参数下稳定地产出可比较、可拆解的构件集。还需要补的是「规则是否正确」——参数有效率、空间一致性与构件完整性要在一手测绘样本上做量化验证，模型对场地差异的敏感度也尚未系统测试。在此之前，这套系统是研究原型，不是可交付的生产工具。",
-    cover: "/images/projects/vernacular/cover.webp",
+      "生成规则确定院落的整体空间关系，构件编辑把修改保留在具体位置。通过版本保存与 Rhino 导出，方案可以回到后续的设计工作中继续推敲。",
+    cover: "/images/projects/vernacular/current/workbench.webp",
     assets: [
-      {
-        label: "A grammar of dwelling",
-        meta: "dv2_c233bda44634eeebf2b6 / 660 source components",
-        path: "/images/projects/vernacular/01-grammar-of-dwelling.webp",
-        src: "/images/projects/vernacular/01-grammar-of-dwelling.webp",
-        alt: "江头院落实测生成的三开间带天井民居轴测图",
-      },
-      {
-        label: "One grammar. Nine configurations.",
-        meta: "3 widths × 3 row counts / seeded variants diversity_v1",
-        path: "/images/projects/vernacular/03-nine-configurations.webp",
-        src: "/images/projects/vernacular/03-nine-configurations.webp",
-        alt: "三种面宽乘三种排数生成的九个院落方案缩略图",
-      },
-      {
-        label: "From spatial rules to built geometry",
-        meta: "input_v0.md → composition → building_rules.json → integrated_model → model_bridge.py",
-        path: "/images/projects/vernacular/04-rules-to-geometry.webp",
-        src: "/images/projects/vernacular/04-rules-to-geometry.webp",
-        alt: "从校验任务书、解析语法、连接空间到导出模型的六步生成链路",
-      },
-      {
-        label: "Interface / 方案与参数",
-        meta: "WIDTH 18.0 m · DEPTH 12.0 m · BEDROOMS 4",
-        path: "/images/projects/vernacular/05-interface.webp",
-        src: "/images/projects/vernacular/05-interface.webp",
-        alt: "参数界面与 Grasshopper 视口，左侧场地与需求，右侧变体方案",
-      },
-      {
-        label: "Comparison / 方案并排比较",
-        meta: "NET AREA 112.1 m² · UNUSED SITE 15.8 m² · COURTYARD 2",
-        path: "/images/projects/vernacular/06-scheme-comparison.webp",
-        src: "/images/projects/vernacular/06-scheme-comparison.webp",
-        alt: "变体面板展开为对照表，比较卧室数量、进深、柱网、院落与建筑面积",
-      },
-      {
-        label: "Source triangulation",
-        meta: "source triangulation / roof surfaces included",
-        path: "/images/projects/vernacular/07-source-triangulation.webp",
-        src: "/images/projects/vernacular/07-source-triangulation.webp",
-        alt: "模型来源三角网，包含屋面在内的线框三角化结构",
-      },
-      {
-        label: "The timber frame, revealed",
-        meta: "roof surfaces hidden / timber members retained",
-        path: "/images/projects/vernacular/08-timber-frame.webp",
-        src: "/images/projects/vernacular/08-timber-frame.webp",
-        alt: "隐藏屋面后的木构架轴测图，可见梁架、檩条与洞口",
-      },
-    ],
+      ["workbench", "江头村建筑生成工作台"],
+      ["language", "自然语言输入与反馈"],
+      ["constraint", "生成约束与方案检查"],
+      ["site-entry", "爱莲家祠入口与台阶"],
+      ["site-sketch", "爱莲家祠实测草图"],
+      ["site-notes", "爱莲家祠窄天井测绘标注"],
+      ["ailian-model", "爱莲家祠 v08 调研模型"],
+      ["court-axon", "双侧厢房 · 完整轴测"],
+      ["court-plan", "双侧厢房 · 首层平面"],
+      ["court-detail", "双侧厢房 · 构造近景"],
+      ["court-dimensions", "双侧厢房 · 外包尺寸"],
+      ["type-longitudinal", "纵向院落"],
+      ["type-single-wing", "单侧厢房"],
+      ["type-cross-wing", "正房与垂直侧厢"],
+      ["upper-plan", "局部二层平面"],
+      ["component-edit", "构件属性编辑"],
+      ["delivery", "项目保存与模型交付"],
+    ].map(([file, label]) => {
+      const path = "/images/projects/vernacular/current/" + file + ".webp";
+      return { label, path, src: path, alt: label, fit: "contain" };
+    }),
   },
   {
     slug: "jiko",
@@ -737,3 +659,37 @@ export const projects: Project[] = [
 ];
 export const findProject = (slug: string) =>
   projects.find((project) => project.slug === slug);
+
+export type PortfolioProject = Pick<Project,
+  "slug" | "index" | "title" | "titleLines" | "chineseTitle" | "year" |
+  "category" | "description" | "tags" | "role" | "cover"
+> & { kind: ProjectKind | "furniture" };
+
+const furniture: PortfolioProject = {
+  slug: "ming-furniture",
+  index: "06",
+  title: "Ming Furniture Studio",
+  titleLines: ["MING FURNITURE", "STUDIO"],
+  chineseTitle: "明式家具生成系统",
+  year: "2026",
+  category: "AI / Parametric furniture",
+  description: "以中文需求驱动明式家具建模，比较方案、修订局部构件，并把当前版本导入 Rhino。",
+  tags: ["Natural language", "Furniture", "Rhino", "3DM"],
+  role: "Design research · Parametric modeling & interaction",
+  kind: "furniture",
+  cover: "/images/projects/ming-furniture/story/F055.webp",
+};
+
+export const portfolioProjects: PortfolioProject[] = [...projects, furniture];
+
+const storyIds: Record<PortfolioProject["kind"], string> = {
+  architecture: "jiangtou",
+  jiko: "jiko",
+  recovery: "recoveryx",
+  tower: "gulou",
+  lattice: "lattice",
+  furniture: "ming",
+};
+
+export const projectStoryHref = (kind: PortfolioProject["kind"]) =>
+  `/orbit-preview/index.html#${storyIds[kind]}`;

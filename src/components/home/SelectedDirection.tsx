@@ -12,17 +12,19 @@ import "./SelectedDirection.css";
 const media = "bridge" as string;
 const state = "default" as string;
 const staticView = false;
-const layers = ["台基与院落", "墙体与洞口", "木构架", "屋面"];
-
-const stages = ["Site", "Wall", "Timber", "Roof", "Complete"];
+const stages = ["Axon", "Open", "Exploded", "Courtyard", "Plan"];
+const currentViews = ["court-axon", "court-open", "court-exploded", "court-walk", "court-plan"];
 const captions = [
-  "让院落先于建筑出现。",
-  "以墙体界定空间，保留开口。",
-  "木构架连接空间与屋面。",
-  "屋面完成砖木院落的形制。",
-  "规则成为一座完整的建筑。",
+  "双侧厢房围合出天井与通廊。",
+  "移去屋面，查看墙体与木构架。",
+  "分解模型，检查构件之间的关系。",
+  "从天井里看回围合的院落。",
+  "核对首层的房间与出入口。",
 ];
-const img = (name: string) => "/images/home-direction/" + name + ".webp";
+const jiangtouImage = (file: string) =>
+  "/images/projects/vernacular/current/" + file + ".webp";
+const img = (name: string) =>
+  name === "architecture" ? jiangtouImage("court-axon") : "/images/home-direction/" + name + ".webp";
 function useCompact() {
   return useSyncExternalStore(
     (callback) => {
@@ -219,34 +221,6 @@ function Surfaces() {
   );
 }
 
-function LayerStack({
-  stage = 3,
-  selected = -1,
-  className = "",
-}: {
-  stage?: number;
-  selected?: number;
-  className?: string;
-}) {
-  const reduced = useReducedMotion();
-  return (
-    <div className={"layer-stack " + className}>
-      {layers.map((n, i) => (
-        <motion.img
-          key={n}
-          src={img("layer-" + i)}
-          alt={n}
-          animate={{
-            opacity:
-              i > stage ? 0 : selected === -1 || selected === i ? 1 : 0.12,
-            y: selected === i ? -8 : 0,
-          }}
-          transition={{ duration: reduced || staticView ? 0 : 0.4 }}
-        />
-      ))}
-    </div>
-  );
-}
 function RulesA() {
   const ref = useRef<HTMLElement>(null);
   const small = useCompact();
@@ -283,20 +257,18 @@ function RulesA() {
           </h2>
         </Reveal>
         <div className={"cinema-art phase-" + active}>
-          <LayerStack
-            stage={active === 4 ? 3 : active}
-            className={active === 4 ? "faded" : ""}
-          />
-          <motion.img
-            className="complete-building"
-            src={img("architecture")}
-            alt="江头村砖木院落完整模型的真实导出图"
-            animate={{
-              opacity: active === 4 ? 1 : 0,
-              scale: active === 4 ? 1 : 0.93,
-            }}
-            transition={{ duration: reduced || staticView ? 0 : 0.6 }}
-          />
+          {currentViews.map((file, index) => (
+            <motion.img
+              key={file}
+              className="complete-building"
+              src={jiangtouImage(file)}
+              alt=""
+              initial={false}
+              animate={{ opacity: active === index ? 1 : 0 }}
+              transition={{ duration: reduced || staticView ? 0 : 0.45 }}
+              loading="lazy"
+            />
+          ))}
           <span className="cinema-word" aria-hidden="true">
             {stages[active]}
           </span>

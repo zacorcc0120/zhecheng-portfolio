@@ -1,12 +1,12 @@
 import Image from "next/image";
-import type { Project } from "@/data/projects";
+import type { PortfolioProject } from "@/data/projects";
 import { TechnicalArt } from "./TechnicalArt";
 import { JikoCover } from "./JikoCover";
 export function ProjectCover({
   project,
   priority = false,
 }: {
-  project: Project;
+  project: Pick<PortfolioProject, "kind" | "cover" | "chineseTitle">;
   priority?: boolean;
 }) {
   return project.kind === "jiko" ? (
@@ -26,7 +26,7 @@ export function ProjectCover({
         sizes="(max-width: 768px) 100vw, 92vw"
       />
     </div>
-  ) : (
+  ) : project.kind !== "furniture" ? (
     <TechnicalArt kind={project.kind} />
-  );
+  ) : null;
 }
