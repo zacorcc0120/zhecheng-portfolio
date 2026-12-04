@@ -5,9 +5,8 @@
 // still belong in the repo (they are source material), they just should not be
 // uploaded on every deploy.
 //
-// Rule: inside out/, drop any image that is large AND appears in no exported
-// HTML. The threshold keeps ordinary small files even if some future route
-// references them from a stylesheet rather than markup.
+// Keep the orbit preview and its project assets because its scripts select
+// those images at runtime. Elsewhere, drop large images absent from the HTML.
 //
 // This only ever touches out/. public/ is never modified.
 
@@ -53,6 +52,7 @@ for (const file of images) {
   const { size } = await stat(file);
   if (size < THRESHOLD_BYTES) continue;
   const key = relative(OUT, file).split("\\").join("/");
+  if (key.startsWith("orbit-preview/") || key.startsWith("images/projects/")) continue;
   if (referenced.has(key)) continue;
   await unlink(file);
   freed += size;
@@ -60,7 +60,7 @@ for (const file of images) {
 }
 
 if (removed.length === 0) {
-  console.log("Nothing to prune — every large image is referenced.");
+  console.log("Nothing to prune — large images are referenced or kept for scripted galleries.");
 } else {
   console.log(`Pruned ${removed.length} unreferenced image(s), freed ${(freed / 1024 / 1024).toFixed(1)} MB:`);
   for (const line of removed.sort()) console.log(`  ${line}`);
