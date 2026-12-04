@@ -1,0 +1,66 @@
+.case-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background: linear-gradient(95deg, #050609b0, transparent 60%);
+}
+
+:root[data-project]:not([data-project=""]) .galaxy canvas {
+  transform: translate3d(var(--case-light-x, 0px), var(--case-light-y, 0px), 0)
+    scale(calc(1.044 + var(--case-orbit-depth, 1) * .035));
+}
+
+.case-world::before {
+  content: "";
+  position: absolute;
+  width: min(100vw, 151dvh);
+  height: min(100vw, 140dvh);
+  left: 68%;
+  top: 50%;
+  translate: calc(-50% + var(--case-light-x, 0px)) calc(-50% + var(--case-light-y, 0px));
+  scale: var(--case-orbit-depth, 1);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 22%, transparent), transparent 63%);
+  mix-blend-mode: screen;
+}
+
+.case-orbit {
+  position: absolute;
+  left: 67%;
+  top: 54%;
+  width: min(83vw, 143dvh);
+  aspect-ratio: 2.65;
+  border-radius: 50%;
+  translate: calc(-50% + var(--case-light-x, 0px)) calc(-50% + var(--case-light-y, 0px));
+  transform: rotate(calc(-28deg + var(--case-orbit-turn, 0deg) * .41));
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  mask-image: linear-gradient(120deg, transparent 7%, #000 63%, #000 88%, transparent);
+}
+.case-orbit::after {
+  content: "";
+  position: absolute;
+  inset: -11%;
+  border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 50%;
+}
+
+.case-reel[data-explorable] .jt-figure {
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+}
+.case-reel[data-dragging] .jt-figure { cursor: grabbing; }
+.jt-copy { text-shadow: 0 2px 16px #08090c; }
+
+@media (max-width: 740px) and (orientation: portrait) {
+  .case-world { background: linear-gradient(#050609a6, transparent 50%); }
+  .case-orbit { left: 54%; top: 62%; width: 125vw; }
+  .case-world::before { left: 50%; top: 60%; width: 126vw; height: 108vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-project]:not([data-project=""]) .galaxy canvas { transform: scale(1.065); }
+  .case-world::before { translate: -50% -50%; scale: 1; }
+  .case-orbit { translate: -50% -50%; transform: rotate(-20deg); }
+}
