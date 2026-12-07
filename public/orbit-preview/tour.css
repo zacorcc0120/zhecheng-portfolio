@@ -50,6 +50,7 @@
   display: block;
   width: clamp(92px, 11.4vw, 166px);
   aspect-ratio: 1.52;
+  border-radius: 12px;
   outline-offset: 3px;
   cursor: pointer;
   transform-origin: center;
@@ -63,12 +64,16 @@
   height: 100%;
   opacity: var(--tour-card-opacity, 0);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent) 52%, transparent);
-  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, .32);
+  border-radius: 12px;
   background: #111319;
-  box-shadow: 0 5px 18px #0009;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55);
+  /* Back/end cards are dimmer: tour.js sets --tour-card-opacity from depth
+     (.43 at the back … .97 at the front, 1 when selected), so brightness
+     follows that same variable — no new JS hook. */
+  filter: brightness(calc(.58 + var(--tour-card-opacity, 0) * .42));
   transform-origin: center;
-  transition: transform 360ms var(--ease), opacity 220ms var(--ease), box-shadow 320ms var(--ease);
+  transition: transform 360ms var(--ease), opacity 220ms var(--ease), box-shadow 320ms var(--ease), filter 320ms var(--ease);
 }
 .tour-art img {
   display: block;
@@ -124,8 +129,15 @@
 
 .tour-fallback-planet {
   position: absolute;
-  inset: 50% auto auto 50%;
-  width: var(--tour-diameter, min(33dvh, 43vw));
+  /* Centred slightly below the viewport middle so the planet reads as the
+     main subject with the heading clear above it. */
+  inset: 54% auto auto 50%;
+  /* tour.js sets --tour-diameter (disc diameter in px); scale it ~1.45x so
+     the planet is the main subject instead of being hidden behind the cards.
+     NOTE: tour.js still clips back cards against the unscaled disc radius,
+     so its discRadius should be scaled by the same factor to keep the
+     clip edge aligned with this larger planet. */
+  width: calc(var(--tour-diameter, min(33dvh, 43vw)) * 1.45);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;

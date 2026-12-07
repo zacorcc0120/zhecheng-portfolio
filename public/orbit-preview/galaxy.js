@@ -20,8 +20,8 @@
     }
 
     const span = Math.min(w * .48, h * .67);
-    for (let i = 0; i < 3600; i++) {
-      const isDistant = i < 950;
+    for (let i = 0; i < 2300; i++) {
+      const isDistant = i < 600;
       const radius = Math.pow(random(), 1.45) * span;
       const arm = i % 2 * Math.PI + Math.log(radius / span * 11 + 1) * 2.7;
       const angle = arm + (random() - .5) * (.7 + radius / span * .65);
@@ -30,7 +30,7 @@
       const x = isDistant ? random() * w : w * .5 + u * .92 + v * .39;
       const y = isDistant ? random() * h : h * .49 - u * .39 + v * .92;
       const warm = !isDistant && radius < span * .22;
-      const alpha = (.12 + random() * .53) * (isDistant ? .5 : 1);
+      const alpha = (.08 + random() * .34) * (isDistant ? .35 : 1);
       context.fillStyle = 'rgba(' + (warm ? '255,214,176,' : '154,182,235,') + alpha + ')';
       const size = random() > .98 ? 2 : 1;
       context.fillRect(x, y, size, size);
@@ -286,8 +286,8 @@
       return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     }
 
-    // Spiral arm particles
-    const STAR_COUNT = window.innerWidth < 640 ? 6400 : 12500;
+    // Spiral arm particles — thinned ~36% so the sky reads quiet, not noisy.
+    const STAR_COUNT = window.innerWidth < 640 ? 4100 : 8000;
     const starPositions = new Float32Array(STAR_COUNT * 3);
     const starColors = new Float32Array(STAR_COUNT * 3);
     const starSizes = new Float32Array(STAR_COUNT);
@@ -346,13 +346,13 @@
         const tArm = Math.min(1, (rNorm - 0.18) / 0.75);
         tmpCol.copy(colWarm).lerp(colArmBlue, Math.min(1, tArm * 1.15)).lerp(colOuterBlue, Math.max(0, tArm - 0.45));
       }
-      const lum = 0.68 + Math.random() * 0.45;
+      const lum = 0.44 + Math.random() * 0.30;
       starColors[i3] = Math.min(1, tmpCol.r * lum);
       starColors[i3 + 1] = Math.min(1, tmpCol.g * lum);
       starColors[i3 + 2] = Math.min(1, tmpCol.b * lum);
 
       const mag = Math.random();
-      starSizes[i] = mag > 0.985 ? (5.4 + Math.random() * 3.2) : mag > 0.88 ? (2.4 + Math.random() * 1.8) : (0.85 + Math.random() * 1.35);
+      starSizes[i] = mag > 0.985 ? (4.0 + Math.random() * 2.2) : mag > 0.88 ? (1.8 + Math.random() * 1.2) : (0.65 + Math.random() * 0.9);
       starPhases[i] = Math.random() * Math.PI * 2;
     }
 
@@ -391,7 +391,7 @@
           float d = length(uv);
           if (d > 0.5) discard;
           float core = exp(-d * 11.5);
-          float halo = pow(max(0.0, 1.0 - d * 2.0), 2.4) * 0.55;
+          float halo = pow(max(0.0, 1.0 - d * 2.0), 2.4) * 0.38;
           float alpha = clamp((core + halo) * vTwinkle, 0.0, 1.0);
           vec3 col = mix(vColor, vec3(1.0), core * 0.78);
           gl_FragColor = vec4(col, alpha);
@@ -406,7 +406,7 @@
     galaxyGroup.add(galaxyStars);
 
     // --- B. Volumetric Spiral Nebula Clouds ---
-    const NEBULA_COUNT = 240;
+    const NEBULA_COUNT = 155;
     const nebGeo = new THREE.BufferGeometry();
     const nebPos = new Float32Array(NEBULA_COUNT * 3);
     const nebCol = new Float32Array(NEBULA_COUNT * 3);
@@ -414,7 +414,7 @@
 
     for (let i = 0; i < NEBULA_COUNT; i++) {
       const i3 = i * 3;
-      const isCenter = i < 42;
+      const isCenter = i < 27;
       if (isCenter) {
         const r = Math.abs(randGauss()) * 1.4;
         const a = Math.random() * Math.PI * 2;
@@ -467,7 +467,7 @@
           float d = length(gl_PointCoord - vec2(0.5));
           if (d > 0.5) discard;
           float falloff = pow(max(0.0, 1.0 - d * 2.0), 2.8);
-          gl_FragColor = vec4(vColor, falloff * 0.082);
+          gl_FragColor = vec4(vColor, falloff * 0.055);
         }
       `,
       transparent: true,
@@ -478,7 +478,7 @@
     galaxyGroup.add(nebulaCloud);
 
     // --- C. Deep-Space Background Star Sphere ---
-    const BG_COUNT = 2400;
+    const BG_COUNT = 1550;
     const bgPos = new Float32Array(BG_COUNT * 3);
     const bgCol = new Float32Array(BG_COUNT * 3);
     const bgSiz = new Float32Array(BG_COUNT);
@@ -497,7 +497,7 @@
       else if (tint < 0.2) { bgCol[i3] = 1.0; bgCol[i3 + 1] = 0.90; bgCol[i3 + 2] = 0.76; }
       else { bgCol[i3] = 1.0; bgCol[i3 + 1] = 1.0; bgCol[i3 + 2] = 1.0; }
 
-      bgSiz[i] = Math.random() > 0.96 ? (4.6 + Math.random() * 2.4) : (1.1 + Math.random() * 1.6);
+      bgSiz[i] = Math.random() > 0.96 ? (3.4 + Math.random() * 1.6) : (0.8 + Math.random() * 1.1);
       bgPh[i] = Math.random() * Math.PI * 2;
     }
     const bgStarGeo = new THREE.BufferGeometry();
@@ -680,6 +680,14 @@
         planet.group.position.set(Math.cos(angle) * p.orbit, p.height, Math.sin(angle) * p.orbit);
         planet.group.getWorldPosition(planet.worldPos);
         const closeup = touring && index === projectIndex;
+        // In a tour the camera docks close to the target planet while the
+        // other five planets keep orbiting, so one of them can drift into
+        // the top of the frame, half-cut, and compete with the main planet.
+        // Hide the non-target planets only while touring; the galaxy
+        // overview (and screen mode) still shows all six. Orbit radii and
+        // speeds are untouched — the hidden planets keep orbiting and
+        // reappear as soon as the tour ends.
+        planet.group.visible = !touring || closeup;
         if (planet.ring) planet.ring.visible = !closeup;
         const detail = closeup && planet.tourMaterial;
         const material = detail ? planet.tourMaterial : planet.sphereMat;

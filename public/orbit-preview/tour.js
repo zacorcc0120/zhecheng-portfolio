@@ -34,13 +34,10 @@ function getOrbitPreviews(project) {
     const position = (at * jiangtouCoreSpan + preceding * jiangtouPlateSpan) / jiangtouScrollSpan;
     return { id, title: jiangtouChapters[index].title, position, frames: [assets + file + '.webp'] };
   });
-  const details = jiangtouPlateSequences.map((sequence, index) => ({
-    id: 'detail-' + String(index + 1).padStart(2, '0'),
-    title: sequence.title,
-    position: (sequence.at * jiangtouCoreSpan + (index + .5) * jiangtouPlateSpan) / jiangtouScrollSpan,
-    frames: sequence.plates.slice(0, sequence.layout === 'pair' ? 2 : 1).map(([file]) => assets + file + '.webp'),
-  }));
-  return [...chapters, ...details].sort((a, b) => a.position - b.position);
+  // Orbit only: the 8 chapter previews. The detail-* previews are not
+  // removed from the story/scroll data — they stay reachable inside the
+  // story — they just no longer crowd the orbit (28 cards -> 8).
+  return chapters;
 }
 
 function orbitDiscClip(width, height, x, y, radius) {
@@ -56,6 +53,12 @@ function mountOrbitTour(tour, project, previews, selected) {
   const canHover = matchMedia('(any-hover: hover)');
   const count = previews.length;
   const tighterOrbit = project.id === 'jiangtou' || project.id === 'ming';
+  // Jiangtou only: a front semi-arc (~160°, centred on the front of the
+  // planet) instead of a full 360° circle, so no card ever goes behind
+  // the planet. Other projects keep the full-circle orbit unchanged.
+  const semiArc = project.id === 'jiangtou';
+  const arcSpan = semiArc ? 160 * Math.PI / 180 : 2 * Math.PI;
+  const arcHalf = arcSpan / 2;
   const orbitTime = 64;
   const wrap = value => ((value % count) + count) % count;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -146,6 +149,7 @@ function mountOrbitTour(tour, project, previews, selected) {
   let front = 0;
   let tabbable = -1;
   let wheelTimer = 0;
+  let swayDirection = 1;
 
   function pointAt(theta) {
     const side = Math.sin(theta);
@@ -159,11 +163,25 @@ function mountOrbitTour(tour, project, previews, selected) {
     const focus = pointer?.dragging ? -1 : hover >= 0 ? hover : keyboard;
     const autoplay = !reduce.matches && !pointer && focus < 0 && !footer.contains(document.activeElement);
     if (autoplay && now >= idleUntil && Math.abs(target - offset) < .003) {
-      offset = target += dt / 1000 * (2 * Math.PI / phaseStep) / orbitTime;
+      if (semiArc) {
+        // Slow sway back and forth along the arc (one full traverse in
+        // ~42s) instead of endless full rotation.
+        target += swayDirection * dt / 1000 * (count - 1) / 42;
+        if (target >= count - 1) { target = count - 1; swayDirection = -1; }
+        else if (target <= 0) { target = 0; swayDirection = 1; }
+        offset = target;
+      } else {
+        offset = target += dt / 1000 * (2 * Math.PI / phaseStep) / orbitTime;
+      }
     } else {
       const damping = reduce.matches || pointer?.dragging ? 1 : 1 - Math.exp(-dt / 62);
       offset += (target - offset) * damping;
       if (Math.abs(target - offset) < .003) offset = target;
+      if (semiArc) {
+        // Never let the front card run past either end of the arc.
+        target = clamp(target, 0, count - 1);
+        offset = clamp(offset, 0, count - 1);
+      }
     }
     let closest = -1;
     const clipRange = discRadius + Math.hypot(cardWidth, cardHeight) * .5;
@@ -176,14 +194,27 @@ function mountOrbitTour(tour, project, previews, selected) {
       const displayX = selected ? clamp(x, cardWidth * 1.02 + 6, width - cardWidth * 1.02 - 6) : x;
       const displayY = selected ? clamp(y, cardHeight * 1.02 + 16, height - cardHeight * 1.02 - 16) : y;
       const rotation = selected ? 0 : side * -16;
-      const scale = selected ? 1 : .60 + depth * .40;
+      // Semi-arc: scale/opacity fall off with distance from the front
+      // (theta = 0), so the middle card is ~1.15x and clear and the ends
+      // are ~0.65x, dimmer and slightly blurred. Cards past either end
+      // of the 160° arc are hidden outright — they never swing behind
+      // the planet. Other projects keep the old depth-based falloff.
+      const arcDistance = semiArc ? Math.min(1, Math.abs(theta) / arcHalf) : 0;
+      const inArc = !semiArc || Math.abs(theta) <= arcHalf + 0.001;
+      const scale = selected ? 1 : semiArc ? 1.15 - 0.5 * arcDistance : .60 + depth * .40;
       entry.style.transform = 'translate3d(' + displayX.toFixed(1) + 'px,' + displayY.toFixed(1) + 'px,0) translate(-50%,-50%) rotate('
         + rotation.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
       entry.style.zIndex = selected ? '200' : String(2 + Math.round(depth * 100));
-      entry.style.setProperty('--tour-card-opacity', selected ? 1 : .43 + depth * .54);
+      entry.style.setProperty('--tour-card-opacity', selected ? 1 : semiArc ? (inArc ? 1 - 0.45 * arcDistance : 0) : .43 + depth * .54);
+      entry.style.visibility = semiArc && !inArc && !selected ? 'hidden' : '';
+      entry.style.filter = semiArc && !selected && inArc ? 'blur(' + (arcDistance * 1.2).toFixed(1) + 'px)' : '';
       const dx = width * .5 - x;
       const dy = height * .5 - y;
-      if (!selected && depth < .5 && Math.hypot(dx, dy) < clipRange) {
+      // The disc clip only makes sense on the full circle, where cards
+      // genuinely pass behind the planet. On the semi-arc every visible
+      // card is in front of / beside it, so clipping would cut front
+      // cards — skip it there.
+      if (!semiArc && !selected && depth < .5 && Math.hypot(dx, dy) < clipRange) {
         const radians = rotation * Math.PI / 180;
         const cos = Math.cos(radians);
         const sin = Math.sin(radians);
@@ -229,7 +260,9 @@ function mountOrbitTour(tour, project, previews, selected) {
     cardWidth = entries[0].offsetWidth;
     cardHeight = entries[0].offsetHeight;
     const slots = count >= 24 ? count : width < 650 && count < 17 ? 23 : 32;
-    const step = 2 * Math.PI / slots;
+    // Semi-arc: the 8 cards span the 160° arc, so the step is the arc
+    // divided by the gaps between cards (~22.9° each for jiangtou).
+    const step = semiArc && count > 1 ? arcSpan / (count - 1) : 2 * Math.PI / slots;
     radiusX = tighterOrbit
       ? Math.min(orbitWidth * (width < 650 ? .95 : .9), cardWidth * .73 / (2 * Math.sin(step * .5)))
       : orbitWidth;
@@ -311,7 +344,7 @@ function mountOrbitTour(tour, project, previews, selected) {
     schedule();
     if (gesture.dragging) {
       eatClickUntil = performance.now() + 250;
-      target = Math.round(target);
+      target = semiArc ? clamp(Math.round(target), 0, count - 1) : Math.round(target);
       delete deck.dataset.dragging;
       schedule();
       return;
@@ -345,7 +378,7 @@ function mountOrbitTour(tour, project, previews, selected) {
     schedule();
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(() => {
-      target = Math.round(target);
+      target = semiArc ? clamp(Math.round(target), 0, count - 1) : Math.round(target);
       schedule();
     }, 140);
   }, { passive: false });
@@ -354,9 +387,16 @@ function mountOrbitTour(tour, project, previews, selected) {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
-    const index = wrap((keyboard >= 0 ? keyboard : front) + direction);
-    const slots = 2 * Math.PI / phaseStep;
-    target = index + slots * Math.round((offset - index) / slots);
+    // Semi-arc: clamp at the ends instead of wrapping around the back.
+    const index = semiArc
+      ? clamp((keyboard >= 0 ? keyboard : front) + direction, 0, count - 1)
+      : wrap((keyboard >= 0 ? keyboard : front) + direction);
+    if (semiArc) {
+      target = index;
+    } else {
+      const slots = 2 * Math.PI / phaseStep;
+      target = index + slots * Math.round((offset - index) / slots);
+    }
     hover = -1;
     entries[index].focus({ preventScroll: true });
     schedule();

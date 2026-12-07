@@ -1,5 +1,9 @@
 function orbitTourCameraDistance(aspect) {
-  return 6.85 * Math.max(1, .77 / aspect);
+  // Was 6.85: the tour planet read as small next to 28 cards. 4.75 makes the
+  // WebGL planet ~1.45x larger, matching the CSS fallback planet enlargement
+  // in tour.css. tour.js computes discRadius from this same function, so the
+  // orbit geometry scales with it and stays consistent.
+  return 4.75 * Math.max(1, .77 / aspect);
 }
 
 const orbitProjects = (() => {
